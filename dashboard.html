@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgenPay Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 .icon {
+            font-size: 1.5rem;
+        }
+
+        .wallet-info {
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .wallet-address {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #00d4ff;
+            word-break: break-all;
+        }
+
+        .balance {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin-top: 8px;
+        }
+
+        .balance-label {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .service-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .service {
+            background: rgba(123, 44, 191, 0.1);
+            border: 1px solid rgba(123, 44, 191, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .service:hover {
+            background: rgba(123, 44, 191, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .service-name {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .service-price {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .service-desc {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        .flow-container {
+            grid-column: 1 / -1;
+        }
+
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 30px;
+            flex-wrap: wrap;
+        }
+
+        .flow-node {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .flow-node.active {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .flow-node.success {
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .flow-node .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: #444;
+            transition: color 0.3s ease;
+        }
+
+        .flow-arrow.active {
+            color: #00d4ff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            margin-left: 10px;
+        }
+
+        .log {
+            background: #0d0d1a;
+            border-radius: 12px;
+            padding: 16px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: #666;
+            margin-right: 10px;
+        }
+
+        .log-402 { color: #ffaa00; }
+        .log-payment { color: #00d4ff; }
+        .log-success { color: #00ff88; }
+        .log-error { color: #ff4444; }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-dot.online { background: #00ff88; }
+        .status-dot.offline { background: #ff4444; }
+
+        .config-section {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+
+        .config-section h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AgenPay</h1>
+        <p class="subtitle">Agent-to-Agent Payments via HTTP 402</p>
+
+        <div class="grid">
+            <!-- Provider Card -->
+            <div class="card">
+                <h2><span class="icon">🤖</span> Provider Agent</h2>
+                <div class="wallet-info">
+                    <div class="balance-label">Wallet Address</div>
+                    <div class="wallet-address" id="provider-address">Loading...</div>
+                    <div class="balance-label" style="margin-top: 12px;">Network</div>
+                    <div style="color: #00d4ff;" id="provider-network">-</div>
+                </div>
+                <h3 style="font-size: 1rem; margin-bottom: 12px; color: #888;">Available Services</h3>
+                <div class="service-list" id="service-list">
+                    <div style="color: #666;">Loading services...</div>
+                </div>
+            </div>
+
+            <!-- Client Card -->
+            <div class="card">
+                <h2><span class="icon">💳</span> Client Agent</h2>
+                <div class="config-section">
+                    <h3>Configuration</h3>
+                    <div class="input-group">
+                        <label>Provider URL</label>
+                        <input type="text" id="provider-url" value="http://localhost:8001" />
+                    </div>
+                </div>
+                <div class="wallet-info">
+                    <div class="balance-label">Status</div>
+                    <div id="client-status">
+                        <span class="status-dot online"></span> Ready to pay
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Flow -->
+            <div class="card flow-container">
+                <h2><span class="icon">⚡</span> Payment Flow</h2>
+                <div class="flow">
+                    <div class="flow-node" id="flow-client">
+                        <div class="icon">💳</div>
+                        <div>Client</div>
+                    </div>
+                    <div class="flow-arrow" id="arrow-1">→</div>
+                    <div class="flow-node" id="flow-request">
+                        <div class="icon">📤</div>
+                        <div>Request</div>
+                    </div>
+                    <div class="flow-arrow" id="arrow-2">→</div>
+                    <div class="flow-node" id="flow-402">
+                        <div class="icon">💰</div>
+                        <div>402 Payment</div>
+                    </div>
+                    <div class="flow-arrow" id="arrow-3">→</div>
+                    <div class="flow-node" id="flow-facilitator">
+                        <div class="icon">🏦</div>
+                        <div>Facilitator</div>
+                    </div>
+                    <div class="flow-arrow" id="arrow-4">→</div>
+                    <div class="flow-node" id="flow-response">
+                        <div class="icon">✅</div>
+                        <div>Response</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <h2><span class="icon">📋</span> Activity Log</h2>
+                <div class="log" id="log">
+                    <div class="log-entry">
+                        <span class="log-time">--:--:--</span>
+                        <span>Dashboard initialized. Click a service to make a payment.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Modal -->
+    <div class="modal" id="service-modal">
+        <div class="modal-content">
+            <h3 id="modal-title">Call Service</h3>
+            <div class="input-group">
+                <label id="modal-input-label">Input</label>
+                <textarea id="modal-input" rows="3" placeholder="Enter your input..."></textarea>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <span class="balance-label">Price: </span>
+                <span id="modal-price" style="color: #00ff88; font-weight: bold;">$0.01 USDC</span>
+            </div>
+            <button class="btn" id="modal-submit">Pay & Execute</button>
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let services = [];
+        let currentService = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProvider();
+            setInterval(loadProvider, 10000); // Refresh every 10s
+        });
+
+        async function loadProvider() {
+            const url = document.getElementById('provider-url').value;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                document.getElementById('provider-address').textContent = data.agent;
+                document.getElementById('provider-network').textContent = data.network + ' (' + data.x402_network + ')';
+
+                services = data.services;
+                renderServices();
+            } catch (e) {
+                document.getElementById('provider-address').textContent = 'Unable to connect';
+                document.getElementById('service-list').innerHTML = '<div style="color: #ff4444;">Provider offline</div>';
+            }
+        }
+
+        function renderServices() {
+            const list = document.getElementById('service-list');
+            list.innerHTML = services.map(s => `
+                <div class="service" onclick="openService('${s.name}')">
+                    <div class="service-header">
+                        <span class="service-name">POST ${s.endpoint}</span>
+                        <span class="service-price">${s.price}</span>
+                    </div>
+                    <div class="service-desc">${s.description}</div>
+                </div>
+            `).join('');
+        }
+
+        function openService(name) {
+            currentService = services.find(s => s.name === name);
+            document.getElementById('modal-title').textContent = `Call /${currentService.name}`;
+            document.getElementById('modal-price').textContent = currentService.price;
+            document.getElementById('modal-input').value = '';
+
+            // Set placeholder based on service
+            if (name === 'echo') {
+                document.getElementById('modal-input-label').textContent = 'Message';
+                document.getElementById('modal-input').placeholder = 'Hello from the dashboard!';
+            } else if (name === 'uppercase') {
+                document.getElementById('modal-input-label').textContent = 'Text';
+                document.getElementById('modal-input').placeholder = 'text to uppercase';
+            }
+
+            document.getElementById('service-modal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('service-modal').classList.remove('show');
+        }
+
+        document.getElementById('modal-submit').addEventListener('click', async () => {
+            const input = document.getElementById('modal-input').value;
+            const url = document.getElementById('provider-url').value;
+
+            closeModal();
+            await simulatePaymentFlow(currentService, input, url);
+        });
+
+        async function simulatePaymentFlow(service, input, baseUrl) {
+            const steps = ['flow-client', 'flow-request', 'flow-402', 'flow-facilitator', 'flow-response'];
+            const arrows = ['arrow-1', 'arrow-2', 'arrow-3', 'arrow-4'];
+
+            // Reset all
+            steps.forEach(id => document.getElementById(id).classList.remove('active', 'success'));
+            arrows.forEach(id => document.getElementById(id).classList.remove('active'));
+
+            // Build request body
+            let body = {};
+            if (service.name === 'echo') {
+                body = { message: input || 'Hello from dashboard!' };
+            } else if (service.name === 'uppercase') {
+                body = { text: input || 'hello world' };
+            }
+
+            // Step 1: Client initiates
+            log('Client initiating request to ' + service.endpoint, 'log-payment');
+            document.getElementById('flow-client').classList.add('active');
+            await sleep(500);
+
+            // Step 2: Send request
+            document.getElementById('arrow-1').classList.add('active');
+            document.getElementById('flow-request').classList.add('active');
+            log('Sending POST ' + service.endpoint + ' with: ' + JSON.stringify(body));
+            await sleep(500);
+
+            // Step 3: Get 402 response
+            document.getElementById('arrow-2').classList.add('active');
+            document.getElementById('flow-402').classList.add('active');
+
+            try {
+                const response = await fetch(baseUrl + service.endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                if (response.status === 402) {
+                    log('Received 402 Payment Required', 'log-402');
+                    const paymentHeader = response.headers.get('payment-required');
+                    if (paymentHeader) {
+                        const decoded = JSON.parse(atob(paymentHeader));
+                        log('Payment details: ' + decoded.accepts[0].amount + ' units to ' + decoded.accepts[0].payTo.slice(0, 10) + '...', 'log-402');
+                    }
+                    await sleep(800);
+
+                    // Step 4: Facilitator
+                    document.getElementById('arrow-3').classList.add('active');
+                    document.getElementById('flow-facilitator').classList.add('active');
+                    log('Payment would be processed by x402 facilitator...', 'log-payment');
+                    await sleep(800);
+
+                    // Since we can't actually pay from browser, show simulation
+                    log('(Browser demo - use CLI client for real payments)', 'log-402');
+
+                    // Mark as simulated success
+                    document.getElementById('arrow-4').classList.add('active');
+                    document.getElementById('flow-response').classList.add('active');
+
+                    steps.forEach(id => {
+                        document.getElementById(id).classList.remove('active');
+                        document.getElementById(id).classList.add('success');
+                    });
+
+                    log('Flow complete! Run test_step3_client.py for real payment', 'log-success');
+
+                } else if (response.status === 200) {
+                    const result = await response.json();
+                    log('Response: ' + JSON.stringify(result), 'log-success');
+
+                    steps.forEach(id => {
+                        document.getElementById(id).classList.remove('active');
+                        document.getElementById(id).classList.add('success');
+                    });
+                }
+
+            } catch (e) {
+                log('Error: ' + e.message, 'log-error');
+            }
+        }
+
+        function log(message, className = '') {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry ' + className;
+            entry.innerHTML = `<span class="log-time">${time}</span><span>${message}</span>`;
+            logDiv.insertBefore(entry, logDiv.firstChild);
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Close modal on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
